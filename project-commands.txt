@@ -1,0 +1,148 @@
+========================================================================
+AI-ASSISTED API TEST GENERATOR — ALL TERMINAL COMMANDS
+========================================================================
+Run these from inside the project folder (e.g. AITestGenerator/)
+unless noted otherwise. Lines starting with # are comments, not commands.
+
+
+------------------------------------------------------------------------
+1. FIRST-TIME SETUP
+------------------------------------------------------------------------
+
+# Create a virtual environment
+python -m venv venv
+
+# Activate it (Windows PowerShell)
+venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Create your .env file from the template
+copy .env.example .env
+# then open .env and fill in:
+#   GEMINI_API_KEY=your-actual-key-here
+#   GEMINI_MODEL=gemini-flash-latest
+# get a free key at: https://aistudio.google.com/app/apikey
+
+
+------------------------------------------------------------------------
+2. EVERY TIME YOU OPEN A NEW TERMINAL (before running the tool)
+------------------------------------------------------------------------
+
+venv\Scripts\activate
+
+
+------------------------------------------------------------------------
+3. RUNNING THE GENERATOR
+------------------------------------------------------------------------
+
+# Basic run — Gemini (free) + RestAssured (Java), using the sample spec
+python src/main.py --spec examples/sample_openapi.yaml --out output/
+
+# Using the Rahul Shetty Academy Places practice API spec
+python src/main.py --spec examples/rahul_places_api.yaml --out output/ --base-url https://rahulshettyacademy.com/maps/api/place
+
+# Playwright (TypeScript) output instead of RestAssured
+python src/main.py --spec examples/sample_openapi.yaml --out output/ --framework playwright
+
+# Using Claude instead of Gemini (requires ANTHROPIC_API_KEY + billing set up)
+python src/main.py --spec examples/sample_openapi.yaml --out output/ --provider claude
+
+# Point tests at a specific real API (overrides the spec's servers field)
+python src/main.py --spec examples/your_api.yaml --out output/ --base-url https://your-real-api.com
+
+# With bearer token auth
+python src/main.py --spec examples/your_api.yaml --out output/ --base-url https://your-real-api.com --bearer-token YOUR_TOKEN
+
+# With API key header auth
+python src/main.py --spec examples/your_api.yaml --out output/ --base-url https://your-real-api.com --api-key-header "X-API-Key" --api-key-value YOUR_KEY
+
+# With any custom header(s), repeatable
+python src/main.py --spec examples/your_api.yaml --out output/ --base-url https://your-real-api.com --header "X-Env: staging" --header "X-Client-Id: 123"
+
+# Combining flags
+python src/main.py --spec examples/your_api.yaml --out output/ --framework playwright --base-url https://your-real-api.com --bearer-token YOUR_TOKEN
+
+
+------------------------------------------------------------------------
+4. RUNNING THE GENERATED TESTS (separate from generation itself)
+------------------------------------------------------------------------
+
+# --- RestAssured (.java) output ---
+# Needs a Java project with Maven/Gradle + rest-assured + junit-jupiter
+# dependencies. Copy the generated .java file into your test source folder,
+# then run tests via your build tool, e.g.:
+mvn test
+# or
+gradle test
+
+# --- Playwright (.spec.ts) output ---
+# One-time setup of a Playwright project (if you don't have one yet):
+npm init playwright@latest
+
+# Copy the generated .spec.ts file into your tests/ folder, then run:
+npx playwright test tests/your-generated-file.spec.ts
+
+
+------------------------------------------------------------------------
+5. GIT / GITHUB — PUSHING THE PROJECT
+------------------------------------------------------------------------
+
+# Initialize git (only once, in the project root)
+git init
+
+# Set your identity (only once, globally, if not already done)
+git config --global user.name "Parakh Nigam"
+git config --global user.email "parakhnigam13@gmail.com"
+
+# Optional: silence line-ending warnings on Windows
+git config --global core.autocrlf true
+
+# Stage all files
+git add .
+
+# IMPORTANT: check that .env and venv/ are NOT in this list before committing
+git status
+
+# Commit
+git commit -m "Initial commit: AI-assisted API test generator"
+
+# Rename branch to main (if needed)
+git branch -M main
+
+# If you added the WRONG remote earlier, remove it first:
+git remote remove origin
+
+# Add your actual GitHub repo as the remote (replace with your real URL)
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git
+
+# Verify the remote is correct
+git remote -v
+
+# Push to GitHub
+git push -u origin main
+
+
+------------------------------------------------------------------------
+6. COMMON TROUBLESHOOTING COMMANDS
+------------------------------------------------------------------------
+
+# Check Python is installed and on PATH
+python --version
+
+# Confirm which python.exe is being used
+where python
+
+# Reinstall dependencies cleanly if something seems broken
+pip install -r requirements.txt --force-reinstall
+
+# Check installed package versions
+pip show google-genai anthropic
+
+# Deactivate the virtual environment when done
+deactivate
+
+========================================================================
+END OF FILE
+========================================================================
