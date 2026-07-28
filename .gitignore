@@ -1,0 +1,17 @@
+# Environment / secrets
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated test output (keep the folder, ignore contents)
+output/*
+!output/.gitkeep
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+*.log

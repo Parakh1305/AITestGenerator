@@ -1,0 +1,123 @@
+openapi: 3.0.0
+info:
+  title: Rahul Shetty Academy - Places Practice API
+  description: >
+    Public practice API used in QA/API-testing courses, mimicking a simplified
+    Google Places "place details" and "add place" service.
+  version: "1.0"
+servers:
+  - url: https://rahulshettyacademy.com/maps/api/place
+
+paths:
+  /get/json:
+    get:
+      operationId: getPlaceDetails
+      tags: [Place]
+      summary: Get details of a place by its ID
+      parameters:
+        - name: key
+          in: query
+          required: true
+          schema:
+            type: string
+          description: API access key. Public value used in the course is "qaclickacademy".
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Place ID previously returned by the /add/json endpoint, or a known test ID.
+      responses:
+        "200":
+          description: Successful lookup (status field indicates OK, NOT_FOUND, or INVALID_REQUEST)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceDetailsResponse"
+
+  /add/json:
+    post:
+      operationId: addPlace
+      tags: [Place]
+      summary: Add a new place
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddPlaceInput"
+      responses:
+        "200":
+          description: Place created successfully, returns a generated place_id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddPlaceResponse"
+
+components:
+  schemas:
+    PlaceDetailsResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [OK, NOT_FOUND, INVALID_REQUEST]
+        result:
+          type: object
+          properties:
+            name:
+              type: string
+            formatted_address:
+              type: string
+            geometry:
+              type: object
+              properties:
+                location:
+                  type: object
+                  properties:
+                    lat:
+                      type: number
+                    lng:
+                      type: number
+
+    AddPlaceInput:
+      type: object
+      required: [location, accuracy, name, address, types, language]
+      properties:
+        location:
+          type: object
+          required: [lat, lng]
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+        accuracy:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+        phone_number:
+          type: string
+        address:
+          type: string
+        types:
+          type: array
+          items:
+            type: string
+        website:
+          type: string
+        language:
+          type: string
+
+    AddPlaceResponse:
+      type: object
+      properties:
+        place_id:
+          type: string
+        scope:
+          type: string
+        status:
+          type: string
+          enum: [OK]
